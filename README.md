@@ -7,15 +7,15 @@ e **o último sorteado fica com o chocolate que sobrou e com todo o dinheiro**.
 
 **Site:** https://pontesj.github.io/Sorteador-Pontes/
 
-Desconfiado? Ótimo. Leia o [**AUDITORIA.md**](AUDITORIA.md) — explica em linguagem simples como conferir que
+Desconfiado? Ótimo. Leia o [**AUDITORIA.md**](AUDITORIA.md), que explica em linguagem simples como conferir que
 ninguém (nem quem organiza) consegue manipular o resultado.
 
 ## Como usar
 
-1. **Na véspera** — aba *Participantes*: cadastre todo mundo. Clique no título para mudar o nome do sorteio.
-2. **No dia** — marque separadamente quem já entregou o 💵 dinheiro e quem entregou o 🍫 chocolate.
+1. **Na véspera**, na aba *Participantes*: cadastre todo mundo.
+2. **No dia**, marque separadamente quem já entregou o 💵 dinheiro e quem entregou o 🍫 chocolate.
 3. Aba *Sorteio*:
-   1. Confira quem entra e clique em **Fechar lista**. Aparece o *código da lista* — peça para alguém tirar foto.
+   1. Confira quem entra e clique em **Fechar lista**. Aparece o *código da lista*. Peça para alguém tirar foto.
    2. Vá perguntando para **várias pessoas**: cada uma fala uma palavra ou número, e você clica em *Adicionar*.
       Os pedaços juntos formam a **semente**.
    3. Clique em **Sortear!** e depois em **Sortear próximo** para ir revelando um por um.

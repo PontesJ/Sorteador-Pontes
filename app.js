@@ -8,7 +8,7 @@
   const REPO = 'https://github.com/PontesJ/Sorteador-Pontes';
   const SITE_OFICIAL = 'https://pontesj.github.io/Sorteador-Pontes/';
   const CHAVE_SALVAR = 'sorteador-pontes';
-  const TITULO_PADRAO = 'Amigo Chocolate';
+  const TITULO = 'Amigo Chocolate';
 
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -26,7 +26,7 @@
       const salvo = JSON.parse(localStorage.getItem(CHAVE_SALVAR));
       if (salvo && Array.isArray(salvo.participantes)) return salvo;
     } catch (e) { /* começa do zero */ }
-    return { titulo: TITULO_PADRAO, valor: 10, exigir: true, participantes: [], sorteio: null };
+    return { valor: 10, participantes: [], sorteio: null };
   }
 
   function salvar() {
@@ -71,17 +71,6 @@
     if (nome === 'sorteio') desenharSorteio();
   }
 
-  // ---------- título ----------
-  const titulo = $('titulo');
-  titulo.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); titulo.blur(); } });
-  titulo.addEventListener('input', () => { estado.titulo = titulo.textContent.trim(); salvar(); atualizarTituloAba(); });
-  titulo.addEventListener('blur', () => {
-    if (!titulo.textContent.trim()) titulo.textContent = TITULO_PADRAO;
-    estado.titulo = titulo.textContent.trim();
-    salvar();
-    atualizarTituloAba();
-  });
-  function atualizarTituloAba() { document.title = estado.titulo + ' · Sorteador Pontes'; }
 
   // ---------- participantes ----------
   $('form-novo').addEventListener('submit', (e) => {
@@ -99,7 +88,6 @@
   });
 
   $('valor').addEventListener('input', () => { estado.valor = Math.max(0, Number($('valor').value) || 0); salvar(); desenharParticipantes(); });
-  $('exigir').addEventListener('change', () => { estado.exigir = $('exigir').checked; salvar(); desenharParticipantes(); });
 
   $('lista').addEventListener('change', (e) => {
     const i = Number(e.target.dataset.i);
@@ -121,9 +109,11 @@
   });
 
   const completo = (p) => p.dinheiro && p.chocolate;
-  const aptos = () => estado.participantes.filter((p) => !estado.exigir || completo(p));
+  const aptos = () => estado.participantes.filter(completo);
 
   function desenharParticipantes() {
+    // Ordem alfabética na tela (só visual; o sorteio usa a própria ordem dele).
+    estado.participantes.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }));
     const ps = estado.participantes;
     $('lista').innerHTML = ps.map((p, i) => `
       <tr class="${completo(p) ? 'completo' : ''}">
@@ -259,7 +249,7 @@
     const pedacos = estado.sorteio.pedacos || [];
     $('pedacos').innerHTML = pedacos.map((p, i) =>
       `<li>${esc(p)} <button data-i="${i}" title="Tirar" aria-label="Tirar ${esc(p)}">✕</button></li>`).join('');
-    $('semente-preview').textContent = sementeAtual() || '—';
+    $('semente-preview').textContent = sementeAtual() || '(vazia)';
     $('iniciar').disabled = !sementeAtual();
   }
 
@@ -280,7 +270,6 @@
       versao: versao && versao.commit,
     });
     salvar();
-    faixaParada(['', '', '?', '', ''], 2);
     $('legenda').textContent = 'Clique em "Sortear próximo" para revelar quem escolhe primeiro.';
     desenharSorteio();
   });
@@ -289,11 +278,16 @@
     const s = estado.sorteio;
     const n = s.ordem.length;
     $('resultado').innerHTML = s.ordem.slice(0, s.revelados).map((nome, i) =>
-      `<li>${esc(nome)}${i === n - 1 ? ' — <b>último!</b>' : ''}</li>`).join('');
+      `<li>${esc(nome)}${i === n - 1 ? ' <b>(último!)</b>' : ''}</li>`).join('');
     $('proximo').style.display = s.revelados < n ? '' : 'none';
     $('proximo').textContent = s.revelados === n - 2 ? 'Sortear o penúltimo' : 'Sortear próximo';
-    if (!girando && s.revelados > 0 && !$('faixa').children.length) {
-      faixaParada(['', '', s.ordem[s.revelados - 1], '', ''], 2);
+    if (!girando) {
+      if (s.revelados === 0) {
+        roda = { nomes: ['?'], pos: 0 };
+        desenharRoda(false);
+      } else {
+        mostrarParado(s.ordem.slice(s.revelados - 1), s.ordem[s.revelados - 1]);
+      }
     }
     if (s.revelados === n) {
       const total = n * (s.valor || 0);
@@ -312,20 +306,25 @@
     girando = true;
     $('proximo').disabled = true;
     $('legenda').textContent = 'Girando…';
+    contextoAudio(); // o navegador só libera som depois de um clique
 
     const escolhido = s.ordem[s.revelados];
     await girarRoleta(s.ordem.slice(s.revelados), escolhido);
+    fanfarra(false);
+    confete(false);
     s.revelados++;
     $('legenda').textContent = s.revelados + 'º a escolher o chocolate';
 
-    // Quando sobra só um, ele é o último — revela junto.
+    // Quando sobra só um, ele é o último, então revela junto.
     if (s.revelados === n - 1) {
       salvar();
       desenharRevelados();
       await esperar(1800);
-      faixaParada(['', '', s.ordem[n - 1], '', ''], 2);
       s.revelados = n;
       s.fase = 'fim';
+      mostrarParado([s.ordem[n - 1]], s.ordem[n - 1]);
+      fanfarra(true);
+      confete(true);
       $('legenda').textContent = 'Sobrou só um!';
     }
     salvar();
@@ -334,81 +333,227 @@
     desenharSorteio();
   });
 
-  // ---------- roleta em faixa ----------
-  // Apenas animação: o nome final já foi decidido pela semente. Os nomes que
-  // passam e os vizinhos que aparecem em volta são só enfeite.
-  const VISIVEIS = 5;
-  const CENTRO = 2;
+  // ---------- roleta ----------
+  // Apenas animação: o nome final já foi decidido pela semente.
+  // A roleta é uma roda com cada nome UMA vez só, em ordem alfabética:
+  // ninguém aparece repetido, nem quando sobram poucos.
+  const CENTRO = 2; // posição do meio entre os 5 visíveis
+  const DESLOCAMENTOS = [-2, -1, 0, 1, 2, 3]; // 5 visíveis + 1 entrando por baixo
+  let roda = { nomes: ['?'], pos: 0 };
 
   function alturaItem() {
     return parseFloat(getComputedStyle($('roleta')).getPropertyValue('--item')) || 60;
   }
 
-  function montarFaixa(nomes) {
-    $('faixa').innerHTML = nomes.map((n) => `<div class="item">${esc(n)}</div>`).join('');
-  }
-
-  function posicionar(indiceNoCentro, transicao) {
+  function desenharRoda(parada) {
     const faixa = $('faixa');
-    faixa.style.transition = transicao || 'none';
-    faixa.style.transform = `translateY(${-(indiceNoCentro - CENTRO) * alturaItem()}px)`;
-  }
-
-  function destacar(indice) {
-    const itens = $('faixa').children;
-    for (let i = 0; i < itens.length; i++) {
-      itens[i].classList.toggle('alvo', i === indice);
-      itens[i].classList.toggle('vizinho', Math.abs(i - indice) === 1);
+    if (faixa.children.length !== DESLOCAMENTOS.length) {
+      faixa.innerHTML = '<div class="item"></div>'.repeat(DESLOCAMENTOS.length);
     }
+    const { nomes, pos } = roda;
+    const m = nomes.length;
+    const base = Math.floor(pos);
+    const frac = pos - base;
+    const h = alturaItem();
+    const centro = Math.round(pos);
+    // Mostra no máximo m posições (as mais perto do meio), então nenhum nome aparece duas vezes.
+    const visiveis = new Set(DESLOCAMENTOS.slice().sort((a, b) => Math.abs(a - frac) - Math.abs(b - frac)).slice(0, m));
+    Array.from(faixa.children).forEach((el, i) => {
+      const k = DESLOCAMENTOS[i];
+      el.textContent = nomes[(((base + k) % m) + m) % m];
+      el.style.transform = `translateY(${(CENTRO + k - frac) * h}px)`;
+      el.style.visibility = visiveis.has(k) ? 'visible' : 'hidden';
+      el.classList.toggle('alvo', parada && base + k === centro);
+      el.classList.toggle('vizinho', parada && Math.abs(base + k - centro) === 1);
+    });
   }
 
-  function faixaParada(nomes, centro) {
-    montarFaixa(nomes);
-    posicionar(centro);
-    destacar(centro);
+  // Mostra a roda parada no nome indicado, só com quem ainda estava no sorteio naquela hora.
+  function mostrarParado(restantes, nome) {
+    const nomes = estado.sorteio.lista.filter((n) => restantes.includes(n));
+    roda = { nomes, pos: nomes.indexOf(nome) };
+    desenharRoda(true);
   }
 
-  // Sequência embaralhada dos nomes, sem repetir o mesmo nome em seguida.
-  function sequencia(nomes, tamanho, evitarInicio) {
-    const saida = [];
-    let anterior = evitarInicio;
-    while (saida.length < tamanho) {
-      const opcoes = nomes.filter((n) => n !== anterior || nomes.length === 1);
-      anterior = opcoes[Math.floor(Math.random() * opcoes.length)];
-      saida.push(anterior);
-    }
-    return saida;
+  function animar(duracao, passo) {
+    return new Promise((resolve) => {
+      const inicio = performance.now();
+      function quadro(agora) {
+        const t = Math.min(1, (agora - inicio) / duracao);
+        passo(t);
+        if (t < 1) requestAnimationFrame(quadro); else resolve();
+      }
+      requestAnimationFrame(quadro);
+    });
+  }
+
+  // Finais de suspense, sorteados só para a animação (não mudam o resultado,
+  // que já está decidido). Cada um é uma lista de trechos: para onde a roda
+  // vai (em relação ao nome sorteado), em quanto tempo e com qual curva.
+  const desacelerar = (u) => 1 - Math.pow(1 - u, 4);
+  const suave = (u) => u * u * (3 - 2 * u);
+  const quaseParando = (u) => desacelerar(u * 0.85) / desacelerar(0.85); // termina ainda andando devagar
+  const FINAIS = [
+    // Passa um pouquinho do ponto e assenta.
+    { nome: 'normal', peso: 4, trechos: [[0.25, 1, desacelerar], [0, 0.7, suave]] },
+    // Quase não chega: vai se arrastando e passa raspando para o nome sorteado.
+    { nome: 'arrastando', peso: 2, trechos: [[-0.42, 1, quaseParando], [0, 1.2, suave]] },
+    // Quase vai para o próximo: chega a passar do meio e escorrega de volta.
+    { nome: 'escorrega', peso: 2, trechos: [[0.56, 1, desacelerar], [0, 1.1, suave]] },
+  ];
+
+  function sortearFinal() {
+    const total = FINAIS.reduce((s, f) => s + f.peso, 0);
+    let x = Math.random() * total;
+    return FINAIS.find((f) => (x -= f.peso) < 0) || FINAIS[0];
   }
 
   async function girarRoleta(restantes, final) {
-    const outros = restantes.filter((n) => n !== final);
-    const voltas = 26 + Math.floor(Math.random() * 6);
-    // Antes do sorteado vem um "quase": outro nome que fica logo acima.
-    const antes = sequencia(restantes, voltas, null);
-    if (outros.length) {
-      antes[antes.length - 1] = outros[Math.floor(Math.random() * outros.length)];
-      if (antes[antes.length - 2] === antes[antes.length - 1]) antes[antes.length - 2] = final;
-    }
-    const depois = sequencia(outros.length ? outros : restantes, VISIVEIS, final);
-    const nomes = [...antes, final, ...depois];
-    const alvo = antes.length;
-
-    montarFaixa(nomes);
-    posicionar(CENTRO);
-    destacar(-1);
-    $('faixa').getBoundingClientRect(); // aplica a posição inicial antes de animar
-
+    const nomes = estado.sorteio.lista.filter((n) => restantes.includes(n));
+    const m = nomes.length;
+    const inicio = Math.floor(Math.random() * m);
+    const voltas = m === 1 ? 0 : Math.max(3, Math.ceil(30 / m));
+    const destino = inicio + voltas * m + ((nomes.indexOf(final) - inicio + m) % m);
     const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const duracao = reduzido ? 600 : 5200 + Math.random() * 1200;
-    // Curva que desacelera devagar no fim e passa um tiquinho do ponto antes de voltar.
-    posicionar(alvo, `transform ${duracao}ms cubic-bezier(.12, .72, .2, 1.015)`);
-    await esperar(duracao + 80);
-    destacar(alvo);
+    // Duração do giro principal; os trechos seguintes são em segundos.
+    const principal = reduzido ? 600 : 4800 + Math.random() * 1000;
+    const efeito = m > 1 && !reduzido ? sortearFinal() : { trechos: [[0, 1, desacelerar]] };
+
+    roda = { nomes, pos: inicio };
+    let ultimo = inicio;
+    let de = inicio;
+    for (let i = 0; i < efeito.trechos.length; i++) {
+      const [alvo, tempo, curva] = efeito.trechos[i];
+      const para = destino + alvo;
+      const origem = de;
+      const ms = i === 0 ? principal * tempo : tempo * 1000;
+      await animar(ms, (t) => {
+        roda.pos = origem + (para - origem) * curva(t);
+        desenharRoda(false);
+        const atual = Math.round(roda.pos);
+        if (atual !== ultimo) { ultimo = atual; tique(); }
+      });
+      de = para;
+    }
+    roda.pos = destino;
+    desenharRoda(true);
   }
+
+  // ---------- som ----------
+  // Gerado na hora pelo navegador (Web Audio), sem baixar nenhum arquivo.
+  let audio = null;
+  const somLigado = () => estado.som !== false;
+
+  function contextoAudio() {
+    const Contexto = window.AudioContext || window.webkitAudioContext;
+    if (!Contexto) return null;
+    if (!audio) audio = new Contexto();
+    if (audio.state === 'suspended') audio.resume();
+    return audio;
+  }
+
+  function nota(freq, inicio, duracao, volume, tipo) {
+    const ctx = contextoAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime + inicio;
+    const osc = ctx.createOscillator();
+    const ganho = ctx.createGain();
+    osc.type = tipo || 'triangle';
+    osc.frequency.setValueAtTime(freq, t);
+    ganho.gain.setValueAtTime(volume, t);
+    ganho.gain.exponentialRampToValueAtTime(0.0001, t + duracao);
+    osc.connect(ganho).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + duracao + 0.02);
+  }
+
+  function tique() {
+    if (!somLigado()) return;
+    nota(1600, 0, 0.035, 0.18, 'square');
+    nota(900, 0, 0.05, 0.12, 'triangle');
+  }
+
+  function fanfarra(grande) {
+    if (!somLigado()) return;
+    const notas = grande ? [523, 659, 784, 1047, 784, 1047] : [659, 784, 1047];
+    notas.forEach((f, i) => nota(f, i * 0.11, grande && i === notas.length - 1 ? 0.7 : 0.22, 0.2));
+  }
+
+  function desenharBotaoSom() {
+    $('som').textContent = somLigado() ? '🔊 Som ligado' : '🔇 Som desligado';
+  }
+  $('som').addEventListener('click', () => {
+    estado.som = !somLigado();
+    salvar();
+    desenharBotaoSom();
+    if (somLigado()) tique();
+  });
+
+  // ---------- confete ----------
+  const CORES_CONFETE = ['#8a4b2a', '#e8b04b', '#c0392b', '#2f7d4a', '#3b6fb6', '#f2a7c3'];
+  let particulas = [];
+  let confeteRodando = false;
+
+  function confete(grande) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const caixa = $('roleta').getBoundingClientRect();
+    const rajadas = grande ? 3 : 1;
+    for (let r = 0; r < rajadas; r++) {
+      const x = grande ? innerWidth * (0.2 + 0.3 * r) : caixa.left + caixa.width / 2;
+      const y = grande ? innerHeight * 0.35 : caixa.top + caixa.height / 2;
+      for (let i = 0; i < (grande ? 90 : 120); i++) {
+        const angulo = Math.random() * Math.PI * 2;
+        const forca = 4 + Math.random() * 9;
+        particulas.push({
+          x, y,
+          vx: Math.cos(angulo) * forca,
+          vy: Math.sin(angulo) * forca - 6,
+          tam: 6 + Math.random() * 6,
+          cor: CORES_CONFETE[Math.floor(Math.random() * CORES_CONFETE.length)],
+          giro: Math.random() * Math.PI,
+          vgiro: (Math.random() - 0.5) * 0.3,
+          vida: 0,
+        });
+      }
+    }
+    if (!confeteRodando) { confeteRodando = true; requestAnimationFrame(quadroConfete); }
+  }
+
+  function quadroConfete() {
+    const canvas = $('confete');
+    const dpr = window.devicePixelRatio || 1;
+    if (canvas.width !== innerWidth * dpr || canvas.height !== innerHeight * dpr) {
+      canvas.width = innerWidth * dpr;
+      canvas.height = innerHeight * dpr;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    particulas = particulas.filter((p) => p.y < innerHeight + 20 && p.vida < 360);
+    for (const p of particulas) {
+      p.vida++;
+      p.vy += 0.28;
+      p.vx *= 0.985;
+      p.vy *= 0.985;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.giro += p.vgiro;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.giro);
+      ctx.scale(1, Math.cos(p.vida * 0.15)); // efeito de papel girando
+      ctx.fillStyle = p.cor;
+      ctx.fillRect(-p.tam / 2, -p.tam / 4, p.tam, p.tam / 2);
+      ctx.restore();
+    }
+    if (particulas.length) requestAnimationFrame(quadroConfete);
+    else { confeteRodando = false; ctx.clearRect(0, 0, innerWidth, innerHeight); }
+  }
+
 
   // ---------- link e comprovante ----------
   function nomeArquivo() {
-    return (estado.titulo || 'sorteio').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+    return TITULO.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
   }
 
   // O link leva tudo o que é preciso para refazer a conta, depois do "#".
@@ -427,7 +572,7 @@
   function linkConferir() {
     const s = estado.sorteio;
     const dados = {
-      t: estado.titulo,
+      t: TITULO,
       d: s.data,
       l: s.lista,
       s: s.semente,
@@ -464,7 +609,7 @@
   // Sem emoji de propósito: o WhatsApp no computador às vezes troca emoji vindo de link por "�".
   function mensagemCompartilhar() {
     const s = estado.sorteio;
-    return `${estado.titulo}: ${s.ordem[s.ordem.length - 1]} foi o último sorteado!\n` +
+    return `${TITULO}: ${s.ordem[s.ordem.length - 1]} foi o último sorteado!\n` +
       `Confira você mesmo que o sorteio foi honesto: ${linkConferir()}`;
   }
 
@@ -473,7 +618,8 @@
     const n = s.ordem.length;
     const data = new Date(s.data).toLocaleString('pt-BR');
     const linhas = [
-      estado.titulo + ' — ' + data,
+      TITULO,
+      'Data: ' + data,
       'Algoritmo: ' + Sorteio.VERSAO_ALGORITMO,
       'Versão do site: ' + (s.versao ? s.versao + ' (' + REPO + '/commit/' + s.versao + ')' : 'local, não publicada pelo GitHub'),
       '',
@@ -507,7 +653,7 @@
   $('compartilhar').addEventListener('click', async () => {
     if (navigator.share) {
       try {
-        await navigator.share({ title: estado.titulo, text: mensagemCompartilhar() });
+        await navigator.share({ title: TITULO, text: mensagemCompartilhar() });
         return;
       } catch (e) {
         if (e.name === 'AbortError') return;
@@ -638,16 +784,14 @@
         `<a href="${REPO}/tree/${esc(versao.commit)}" target="_blank" rel="noopener"><code>${esc(curto)}</code></a> ` +
         `(<a href="${esc(versao.execucao)}" target="_blank" rel="noopener">ver registro da publicação</a>)`;
     } catch (e) {
-      el.innerHTML = '<span class="nao-oficial">⚠️ Versão local</span> — este site não foi publicado pelo GitHub, então não serve como prova.';
+      el.innerHTML = '<span class="nao-oficial">⚠️ Versão local</span>: este site não foi publicado pelo GitHub, então não serve como prova.';
     }
   }
 
   // ---------- início ----------
   function iniciar() {
-    titulo.textContent = estado.titulo || TITULO_PADRAO;
-    atualizarTituloAba();
     $('valor').value = estado.valor;
-    $('exigir').checked = estado.exigir;
+    desenharBotaoSom();
     desenharParticipantes();
     desenharSorteio();
   }

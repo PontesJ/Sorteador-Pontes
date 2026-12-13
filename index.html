@@ -3,13 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sorteador Pontes</title>
+  <title>Amigo Chocolate · Sorteador Pontes</title>
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
   <header class="topo">
-    <h1 id="titulo" class="titulo" contenteditable="true" spellcheck="false" title="Clique para mudar o título">Amigo Chocolate</h1>
-    <p class="dica">Clique no título para mudar o nome do sorteio</p>
+    <h1 class="titulo">Amigo Chocolate</h1>
     <nav class="abas" role="tablist">
       <button class="aba ativa" data-aba="participantes" role="tab">Participantes</button>
       <button class="aba" data-aba="sorteio" role="tab">Sorteio</button>
@@ -29,10 +28,7 @@
         <label>Valor em dinheiro por pessoa (R$)
           <input id="valor" type="number" min="0" step="1" value="10">
         </label>
-        <label class="check">
-          <input id="exigir" type="checkbox" checked>
-          <span>Só entra no sorteio quem entregou dinheiro <b>e</b> chocolate</span>
-        </label>
+        <p class="dica">Só entra no sorteio quem entregou o dinheiro e o chocolate.</p>
       </div>
 
       <div class="resumo" id="resumo"></div>
@@ -73,13 +69,13 @@
 
         <h2>3. Semente</h2>
         <p>Vá perguntando para <b>pessoas diferentes</b>: cada uma fala uma palavra ou número qualquer.
-          Digite na frente de todos. É essa semente que decide a ordem — ninguém sabe ela antes.</p>
+          Digite na frente de todos. É essa semente que decide a ordem, e ninguém sabe ela antes.</p>
         <form id="form-semente" class="linha-novo">
           <input id="pedaco" type="text" placeholder="ex.: abacaxi, 1987, papai noel…" autocomplete="off" maxlength="60">
           <button type="submit" class="botao">Adicionar</button>
         </form>
         <ul id="pedacos" class="nomes pedacos"></ul>
-        <p class="semente-final">Semente: <b id="semente-preview">—</b></p>
+        <p class="semente-final">Semente: <b id="semente-preview">(vazia)</b></p>
         <div class="acoes">
           <button id="destravar" class="botao secundario">Reabrir lista</button>
           <button id="iniciar" class="botao grande">Sortear!</button>
@@ -88,6 +84,7 @@
 
       <!-- Etapa 3: revelação -->
       <div id="etapa-revelar" class="etapa">
+        <button id="som" class="botao secundario pequeno" type="button"></button>
         <div class="roleta" id="roleta" aria-live="polite">
           <div class="faixa" id="faixa"></div>
           <div class="mira" aria-hidden="true"></div>
@@ -132,6 +129,8 @@
       </details>
     </section>
   </main>
+
+  <canvas id="confete" class="confete" aria-hidden="true"></canvas>
 
   <dialog id="dialogo" class="dialogo">
     <h3 id="dialogo-titulo"></h3>

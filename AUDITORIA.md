@@ -8,7 +8,7 @@ dá para conferir tudo sozinho.
 1. A ordem do sorteio sai de uma conta matemática pública que mistura **a lista de nomes** com uma **semente**
    (palavras e números que *a família fala na hora*).
 2. A mesma lista com a mesma semente **sempre** dá o mesmo resultado, em qualquer celular ou computador.
-3. Como a semente só é falada depois que a lista está fechada, **ninguém consegue saber o resultado antes** —
+3. Como a semente só é falada depois que a lista está fechada, **ninguém consegue saber o resultado antes**,
    e qualquer um pode refazer a conta depois para ver se bate.
 
 ## Analogia
@@ -26,7 +26,7 @@ vai jogar.
 | …escolher a semente para dar o resultado que quer? | A semente é falada por **várias pessoas** na hora. Basta uma pessoa dizer algo inesperado para estragar qualquer plano. |
 | …usar um site modificado em vez do código público? | O rodapé do site mostra **"✅ Versão oficial"** com o código do commit. Veja abaixo como conferir. |
 | …mexer no código na véspera? | Todo o histórico de mudanças fica público no GitHub, com data e hora. Basta ver se mudou algo depois do aviso. |
-| …a roleta girando parar onde ele quer? | A roleta é só enfeite (os nomes em volta também). O resultado já foi decidido pela semente e está no comprovante. |
+| …a roleta girando parar onde ele quer? | A roleta é só enfeite: cada nome aparece uma única vez nela, e o som e o confete também são só efeito. O resultado já foi decidido pela semente e está no comprovante. |
 | …mandar um link "arrumado"? | O link só carrega a lista, a semente e a ordem. Quem abre no site oficial vê a conta refeita do zero; se ele mudar qualquer coisa, aparece ❌ ou a semente/lista fica diferente da que todos viram. |
 
 ## Passo a passo para conferir
@@ -35,7 +35,7 @@ vai jogar.
 
 1. Abra https://github.com/PontesJ/Sorteador-Pontes.
 2. O arquivo que decide tudo é o [`sorteio.js`](sorteio.js). É curto e comentado em português.
-3. Se quiser, peça a uma IA para analisar — veja o texto pronto mais abaixo.
+3. Se quiser, peça a uma IA para analisar: veja o texto pronto mais abaixo.
 4. Anote o código da versão anunciada (ex.: a release `natal-2026`), clicando em *Releases* ou *Tags*.
 
 ### No dia
@@ -73,7 +73,7 @@ Copie, cole no ChatGPT/Claude/Gemini junto com o conteúdo dos arquivos `sorteio
 
 ## Detalhes técnicos (para quem gosta)
 
-- Nomes normalizados (Unicode NFC, espaços extras removidos) e ordenados por código Unicode — a ordem de cadastro não importa.
+- Nomes normalizados (Unicode NFC, espaços extras removidos) e ordenados por código Unicode, então a ordem de cadastro não importa.
 - `chave = SHA-256("amigo-chocolate-v1|" + semente + "|" + nomes unidos por "\n")`.
 - Números aleatórios: `SHA-256(chave + contador)`, primeiros 4 bytes, com descarte (*rejection sampling*) para não ter viés.
 - Embaralhamento Fisher–Yates. O 1º da lista final escolhe primeiro; o último leva o prêmio.

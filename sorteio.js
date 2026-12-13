@@ -1,5 +1,5 @@
 /*
- * Núcleo do sorteio — é SÓ este arquivo que decide a ordem.
+ * Núcleo do sorteio. É SÓ este arquivo que decide a ordem.
  *
  * Ideia geral (explicada para leigos no AUDITORIA.md):
  *   1. A lista de participantes é "fechada" e colocada em ordem alfabética
@@ -67,7 +67,7 @@
     let contador = 0;
     return async function numeroAte(n) {
       // Devolve um inteiro uniforme entre 0 e n-1 (descarta valores que
-      // causariam viés — "rejection sampling").
+      // causariam viés, o chamado "rejection sampling").
       const limite = Math.floor(0x100000000 / n) * n;
       for (;;) {
         const entrada = new Uint8Array([...chave, ...utf8(String(contador++))]);
