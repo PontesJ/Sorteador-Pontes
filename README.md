@@ -3,7 +3,18 @@
 Sorteador da família para o **Amigo Chocolate** (e qualquer outro sorteio de ordem).
 
 Cada um traz um chocolate e R$ 10. As pessoas vão sendo sorteadas: quem sai primeiro escolhe primeiro,
-e **o último sorteado fica com o chocolate que sobrou e com todo o dinheiro**.
+e **o último sorteado fica com o chocolate que sobrou e com a maior parte do dinheiro**.
+
+A divisão do dinheiro é ajustável na aba *Participantes*. O padrão é:
+
+| Lugar | Quem é | Parte |
+|---|---|---|
+| 1º | último sorteado | 50% |
+| 2º | penúltimo | 25% |
+| 3º | antepenúltimo | 25% |
+
+A soma precisa dar 100%. Para não premiar um lugar, coloque 0. Com só 2 pessoas, a parte do 3º vai para o 1º, que também
+fica com os centavos quebrados.
 
 **Site:** https://pontesj.github.io/Sorteador-Pontes/
 
@@ -12,10 +23,10 @@ ninguém (nem quem organiza) consegue manipular o resultado.
 
 ## Como usar
 
-1. **Na véspera**, na aba *Participantes*: cadastre todo mundo.
+1. **Na véspera**, na aba *Participantes*: cadastre todo mundo e confira a divisão do dinheiro.
 2. **No dia**, marque separadamente quem já entregou o 💵 dinheiro e quem entregou o 🍫 chocolate.
 3. Aba *Sorteio*:
-   1. Confira quem entra e clique em **Fechar lista**. Aparece o *código da lista*. Peça para alguém tirar foto.
+   1. Confira quem entra e clique em **Fechar lista**. Aparecem o *código da lista* e a divisão do dinheiro. Peça para alguém tirar foto.
    2. Vá perguntando para **várias pessoas**: cada uma fala uma palavra ou número, e você clica em *Adicionar*.
       Os pedaços juntos formam a **semente**.
    3. Clique em **Sortear!** e depois em **Sortear próximo** para ir revelando um por um.
@@ -30,7 +41,7 @@ Os dados ficam salvos no próprio navegador. Para trocar de computador use *Cóp
 |---|---|
 | `sorteio.js` | **A única parte que decide o resultado.** ~120 linhas, comentadas. |
 | `app.js` | Telas e botões. Não decide nada. |
-| `index.html`, `estilo.css` | Aparência. |
+| `index.html`, `estilo.css`, `fonte-natal.woff2` | Aparência. A letra do título é a *Mountains of Christmas* (licença Apache 2.0). |
 | `verificar.py` | Refaz o sorteio em Python, independente do site. |
 | `.github/workflows/publicar.yml` | Faz o GitHub publicar o site automaticamente a partir deste código. |
 

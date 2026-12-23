@@ -26,8 +26,9 @@ vai jogar.
 | …escolher a semente para dar o resultado que quer? | A semente é falada por **várias pessoas** na hora. Basta uma pessoa dizer algo inesperado para estragar qualquer plano. |
 | …usar um site modificado em vez do código público? | O rodapé do site mostra **"✅ Versão oficial"** com o código do commit. Veja abaixo como conferir. |
 | …mexer no código na véspera? | Todo o histórico de mudanças fica público no GitHub, com data e hora. Basta ver se mudou algo depois do aviso. |
+| …mudar a divisão do dinheiro depois? | Ela é travada ao fechar a lista e aparece na tela junto do código da lista. Tire foto dos dois. A divisão não entra na conta do sorteio, então não muda a ordem. |
 | …a roleta girando parar onde ele quer? | A roleta é só enfeite: cada nome aparece uma única vez nela, e o som e o confete também são só efeito. O resultado já foi decidido pela semente e está no comprovante. |
-| …mandar um link "arrumado"? | O link só carrega a lista, a semente e a ordem. Quem abre no site oficial vê a conta refeita do zero; se ele mudar qualquer coisa, aparece ❌ ou a semente/lista fica diferente da que todos viram. |
+| …mandar um link "arrumado"? | Quem abre no site oficial vê a conta refeita do zero; se ele mudar a ordem, a lista ou a semente, aparece ❌ ou a semente/lista fica diferente da que todos viram. O valor e a divisão do dinheiro são só informados no link: o ✅ **não** cobre essa parte, então compare com a foto do dia. |
 
 ## Passo a passo para conferir
 
@@ -44,7 +45,7 @@ vai jogar.
    - O endereço tem que ser `pontesj.github.io/Sorteador-Pontes`. Só o GitHub consegue publicar nesse endereço.
    - Clique em *ver registro da publicação*: é a página do GitHub mostrando que ele mesmo pegou aquele código e publicou.
    - O código curto tem que ser o mesmo da versão anunciada antes.
-2. Quando a lista for fechada, **tire foto do código da lista**.
+2. Quando a lista for fechada, **tire foto do código da lista e da divisão do dinheiro**, que aparecem juntos.
 3. Confira que a semente digitada é exatamente o que as pessoas falaram.
 
 ### Depois
@@ -52,7 +53,7 @@ vai jogar.
 1. Abra o **link** que o organizador mandou no grupo. O site refaz a conta na hora e mostra **✅ Confere!** ou **❌ Não confere**.
 2. **Importante:** confira se o endereço do link começa com `https://pontesj.github.io/Sorteador-Pontes/` e se o
    rodapé diz ✅ Versão oficial. Um site falso poderia mostrar ✅ para qualquer coisa; o site oficial não.
-3. Confira se a semente e o código da lista são os mesmos que você viu e fotografou no dia.
+3. Confira se a semente e o código da lista (e a divisão do dinheiro) são os mesmos que você viu e fotografou no dia.
 4. Se preferir, cole o link ou o comprovante em texto na aba **Verificar** → *Conferir manualmente*.
 5. Quer conferir sem usar o site? Rode o verificador em Python, que faz a mesma conta escrita de outro jeito:
 
@@ -78,7 +79,7 @@ Copie, cole no ChatGPT/Claude/Gemini junto com o conteúdo dos arquivos `sorteio
 - Números aleatórios: `SHA-256(chave + contador)`, primeiros 4 bytes, com descarte (*rejection sampling*) para não ter viés.
 - Embaralhamento Fisher–Yates. O 1º da lista final escolhe primeiro; o último leva o prêmio.
 - Código da lista: `SHA-256("amigo-chocolate-v1|lista|" + nomes unidos por "\n")`.
-- Link de conferência: `#v=` + JSON em base64url (título, data, lista, semente, ordem como índices, valor, commit).
+- Link de conferência: `#v=` + JSON em base64url (título, data, lista, semente, ordem como índices, valor, divisão do dinheiro em %, commit).
   O que vem depois do `#` nunca é enviado ao servidor.
 - Site estático, sem servidor, sem cookies, sem envio de dados. Publicado pelo GitHub Actions (`.github/workflows/publicar.yml`),
   que imprime no registro o SHA-256 de cada arquivo publicado.

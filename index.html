@@ -4,9 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Amigo Chocolate · Sorteador Pontes</title>
+  <meta name="theme-color" content="#0f3d2e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎄%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
+  <div class="neve" aria-hidden="true"></div>
+  <svg class="luzes" viewBox="0 0 2400 44" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g id="fio"><path d="M0 8 Q75 36 150 8 Q225 36 300 8 Q375 36 450 8 Q525 36 600 8" fill="none" stroke="#0a2a1f" stroke-width="2"/><g class="luz l0"><rect x="17" y="14" width="6" height="5" rx="1" fill="#0a2a1f"/><ellipse cx="20" cy="26" rx="5" ry="8" fill="#e5484d"/></g><g class="luz l1"><rect x="57" y="21" width="6" height="5" rx="1" fill="#0a2a1f"/><ellipse cx="60" cy="33" rx="5" ry="8" fill="#f2c14e"/></g><g class="luz l2"><rect x="97" y="20" width="6" height="5" rx="1" fill="#0a2a1f"/><ellipse cx="100" cy="32" rx="5" ry="8" fill="#4cc38a"/></g><g class="luz l3"><rect x="137" y="11" width="6" height="5" rx="1" fill="#0a2a1f"/><ellipse cx="140" cy="23" rx="5" ry="8" fill="#ffffff"/></g><g class="luz l0"><rect x="177" y="16" width="6" height="5" rx="1" fill="#0a2a1f"/><ellipse cx="180" cy="28" rx="5" ry="8" fill="#e5484d"/></g><g class="luz l1"><rect x="217" y="22" width="6" height="5" rx="1" fill="#0a2a1f"/><ellipse cx="220" cy="34" rx="5" ry="8" fill="#f2c14e"/></g><g class="luz l2"><rect x="257" y="18" width="6" height="5" rx="1" fill="#0a2a1f"/><ellipse cx="260" cy="30" rx="5" ry="8" fill="#4cc38a"/></g><g class="luz l3"><rect x="297" y="8" width="6" height="5" rx="1" fill="#0a2a1f"/><ellipse cx="300" cy="20" rx="5" ry="8" fill="#ffffff"/></g><g class="luz l0"><rect x="337" y="18" width="6" height="5" rx="1" fill="#0a2a1f"/><ellipse cx="340" cy="30" rx="5" ry="8" fill="#e5484d"/></g><g class="luz l1"><rect x="377" y="22" width="6" height="5" rx="1" fill="#0a2a1f"/><ellipse cx="380" cy="34" rx="5" ry="8" fill="#f2c14e"/></g><g class="luz l2"><rect x="417" y="16" width="6" height="5" rx="1" fill="#0a2a1f"/><ellipse cx="420" cy="28" rx="5" ry="8" fill="#4cc38a"/></g><g class="luz l3"><rect x="457" y="11" width="6" height="5" rx="1" fill="#0a2a1f"/><ellipse cx="460" cy="23" rx="5" ry="8" fill="#ffffff"/></g><g class="luz l0"><rect x="497" y="20" width="6" height="5" rx="1" fill="#0a2a1f"/><ellipse cx="500" cy="32" rx="5" ry="8" fill="#e5484d"/></g><g class="luz l1"><rect x="537" y="21" width="6" height="5" rx="1" fill="#0a2a1f"/><ellipse cx="540" cy="33" rx="5" ry="8" fill="#f2c14e"/></g><g class="luz l2"><rect x="577" y="14" width="6" height="5" rx="1" fill="#0a2a1f"/><ellipse cx="580" cy="26" rx="5" ry="8" fill="#4cc38a"/></g></g><use href="#fio" x="600"/><use href="#fio" x="1200"/><use href="#fio" x="1800"/></svg>
   <header class="topo">
     <h1 class="titulo">Amigo Chocolate</h1>
     <nav class="abas" role="tablist">
@@ -28,6 +32,22 @@
         <label>Valor em dinheiro por pessoa (R$)
           <input id="valor" type="number" min="0" step="1" value="10">
         </label>
+        <fieldset id="premios" class="premios">
+          <legend>Divisão do dinheiro</legend>
+          <label><span>🏆 1º lugar</span> <small>último sorteado</small>
+            <span class="campo-pct"><input data-premio="0" type="number" min="0" max="100" step="1" value="50" inputmode="decimal"> %</span>
+            <b data-premio-reais="0"></b>
+          </label>
+          <label><span>🥈 2º lugar</span> <small>penúltimo</small>
+            <span class="campo-pct"><input data-premio="1" type="number" min="0" max="100" step="1" value="25" inputmode="decimal"> %</span>
+            <b data-premio-reais="1"></b>
+          </label>
+          <label><span>🥉 3º lugar</span> <small>antepenúltimo</small>
+            <span class="campo-pct"><input data-premio="2" type="number" min="0" max="100" step="1" value="25" inputmode="decimal"> %</span>
+            <b data-premio-reais="2"></b>
+          </label>
+          <p id="premios-soma" class="dica" role="status"></p>
+        </fieldset>
         <p class="dica">Só entra no sorteio quem entregou o dinheiro e o chocolate.</p>
       </div>
 
@@ -66,6 +86,8 @@
         <ul id="fechados" class="nomes"></ul>
         <p>Código da lista (todos podem anotar ou tirar foto):</p>
         <p id="codigo-lista" class="codigo"></p>
+        <p id="divisao-titulo">Divisão do dinheiro (também vale tirar foto):</p>
+        <ul id="divisao" class="divisao"></ul>
 
         <h2>3. Semente</h2>
         <p>Vá perguntando para <b>pessoas diferentes</b>: cada uma fala uma palavra ou número qualquer.
@@ -139,9 +161,12 @@
   </dialog>
 
   <footer class="rodape" id="rodape">
+    <svg class="paisagem" viewBox="0 0 760 130" aria-hidden="true"><path d="M57 112h6v10h-6z" fill="#5a3a22"/><path fill="#1d6b49" d="M60 42L70 74H50ZM60 62L74 93H46ZM60 80L79 112H41Z"/><path d="M107 112h6v10h-6z" fill="#5a3a22"/><path fill="#25805a" d="M110 17L123 60H97ZM110 44L130 86H90ZM110 69L136 112H84Z"/><path d="M162 112h6v10h-6z" fill="#5a3a22"/><path fill="#1d6b49" d="M165 52L173 79H157ZM165 69L177 96H153ZM165 85L182 112H148Z"/><path d="M557 112h6v10h-6z" fill="#5a3a22"/><path fill="#1d6b49" d="M560 48L569 77H551ZM560 66L573 95H547ZM560 83L578 112H542Z"/><path d="M612 112h6v10h-6z" fill="#5a3a22"/><path fill="#25805a" d="M615 14L628 58H602ZM615 41L635 86H595ZM615 68L642 112H588Z"/><path d="M669 112h6v10h-6z" fill="#5a3a22"/><path fill="#1d6b49" d="M672 38L682 71H662ZM672 59L687 92H657ZM672 79L692 112H652Z"/><path d="M712 112h6v10h-6z" fill="#5a3a22"/><path fill="#25805a" d="M715 62L722 84H708ZM715 76L725 98H705ZM715 90L729 112H701Z"/></svg>
+    <div class="chao">
     <p id="versao">Verificando versão…</p>
     <p><a id="link-repo" href="https://github.com/PontesJ/Sorteador-Pontes" target="_blank" rel="noopener">Código-fonte aberto</a> ·
       <a href="https://github.com/PontesJ/Sorteador-Pontes/blob/main/AUDITORIA.md" target="_blank" rel="noopener">Como conferir que é honesto</a></p>
+    </div>
   </footer>
 
   <script src="sorteio.js"></script>
