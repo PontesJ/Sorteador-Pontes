@@ -16,6 +16,12 @@
   const agrupar = (hex) => hex.match(/.{1,4}/g).join(' ');
   const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 
+  // Divisão do dinheiro em %, do 1º ao 3º lugar. O 1º lugar é o ÚLTIMO sorteado.
+  const PREMIOS_PADRAO = [50, 25, 25];
+  const PREMIOS_ANTIGOS = [100]; // sorteios feitos antes de existir a divisão: tudo para o último
+  const POSICOES = ['último sorteado', 'penúltimo', 'antepenúltimo'];
+  const MEDALHAS = ['🏆', '🥈', '🥉'];
+
   let versao = null; // preenchido por versao.json quando publicado pelo GitHub
 
   // ---------- estado salvo ----------
@@ -26,12 +32,39 @@
       const salvo = JSON.parse(localStorage.getItem(CHAVE_SALVAR));
       if (salvo && Array.isArray(salvo.participantes)) return salvo;
     } catch (e) { /* começa do zero */ }
-    return { valor: 10, participantes: [], sorteio: null };
+    return { valor: 10, premios: PREMIOS_PADRAO.slice(), participantes: [], sorteio: null };
   }
 
   function salvar() {
     try { localStorage.setItem(CHAVE_SALVAR, JSON.stringify(estado)); } catch (e) { /* sem armazenamento */ }
   }
+
+  // ---------- divisão do dinheiro ----------
+  const porcento = (v) => v.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%';
+  const somaPremios = (premios) => Math.round(premios.reduce((s, p) => s + p, 0) * 100) / 100;
+  const premiosValidos = (premios) => Array.isArray(premios) && premios.length > 0 && premios.length <= POSICOES.length &&
+    premios.every((p) => typeof p === 'number' && p >= 0 && p <= 100) && somaPremios(premios) === 100;
+
+  // Calcula em centavos quanto cada lugar ganha. O 1º lugar fica com o que sobra da
+  // divisão: centavos quebrados e a parte de lugares que não existem (menos de 3 pessoas).
+  function dividirDinheiro(premios, valor, n) {
+    const total = Math.round(n * (valor || 0) * 100);
+    const partes = premios.slice(0, n);
+    const centavos = partes.map((p) => Math.floor(total * p / 100 + 1e-6));
+    const resto = (lista, tudo) => tudo - lista.slice(1).reduce((s, v) => s + v, 0);
+    centavos[0] = resto(centavos, total);
+    partes[0] = resto(partes, 100);
+    return partes.map((p, i) => ({ lugar: i + 1, posicao: POSICOES[i], pct: p, reais: centavos[i] / 100 }))
+      .filter((p) => p.reais > 0);
+  }
+
+  // Prêmios de uma ordem já sorteada, com o nome de quem ganhou.
+  const ganhadores = (ordem, premios, valor) => dividirDinheiro(premios, valor, ordem.length)
+    .map((p) => ({ ...p, nome: ordem[ordem.length - p.lugar] }));
+  const ganhadoresDoSorteio = () => {
+    const s = estado.sorteio;
+    return ganhadores(s.ordem, s.premios || PREMIOS_ANTIGOS, s.valor);
+  };
 
   // ---------- janelas de confirmação ----------
   function dialogo({ titulo, mensagem, botoes }) {
@@ -89,6 +122,34 @@
 
   $('valor').addEventListener('input', () => { estado.valor = Math.max(0, Number($('valor').value) || 0); salvar(); desenharParticipantes(); });
 
+  $('premios').addEventListener('input', (e) => {
+    const i = Number(e.target.dataset.premio);
+    estado.premios[i] = Math.min(100, Math.max(0, Number(e.target.value) || 0));
+    salvar();
+    desenharPremios();
+  });
+  // Ao sair do campo, mostra o número que ficou valendo (ex.: 150 vira 100).
+  $('premios').addEventListener('change', (e) => { e.target.value = estado.premios[Number(e.target.dataset.premio)]; });
+
+  function desenharPremios() {
+    const prontos = aptos().length;
+    const n = prontos || estado.participantes.length;
+    const divisao = dividirDinheiro(estado.premios, estado.valor, n);
+    document.querySelectorAll('[data-premio-reais]').forEach((el) => {
+      const p = divisao.find((d) => d.lugar === Number(el.dataset.premioReais) + 1);
+      el.textContent = n && p ? reais(p.reais) : '';
+    });
+    const soma = somaPremios(estado.premios);
+    const certo = soma === 100;
+    $('premios-soma').classList.toggle('errado', !certo);
+    $('premios-soma').textContent = !certo
+      ? `A soma está em ${porcento(soma)}. Precisa dar 100% para fechar a lista.`
+      : !n || !estado.valor ? 'Soma: 100%.'
+        : `Soma: 100%. Valores para ${n} ${prontos ? (n === 1 ? 'pessoa que já entregou tudo' : 'pessoas que já entregaram tudo') : (n === 1 ? 'pessoa' : 'pessoas, se todos entregarem')}.`;
+    // Sem mostrar R$ enquanto a divisão não fecha.
+    if (!certo) document.querySelectorAll('[data-premio-reais]').forEach((el) => { el.textContent = ''; });
+  }
+
   $('lista').addEventListener('change', (e) => {
     const i = Number(e.target.dataset.i);
     if (e.target.dataset.campo) {
@@ -132,8 +193,9 @@
       <span>🍫 ${chocolate}/${ps.length} chocolates</span>
       <span>✅ ${ps.filter(completo).length} completos</span>` : '';
     if (estado.sorteio) {
-      $('resumo').innerHTML += '<span>🔒 Há um sorteio em andamento com a lista fechada</span>';
+      $('resumo').innerHTML += '<span>🔒 Lista fechada: valor e divisão do dinheiro só mudam no próximo sorteio</span>';
     }
+    desenharPremios();
   }
 
   // ---------- backup ----------
@@ -176,13 +238,22 @@
             return esc(p.nome) + ' <small>(falta ' + falta + ')</small>';
           }).join(', ')
         : '';
-      $('fechar').disabled = lista.length < 2;
+      const divisaoOk = premiosValidos(estado.premios);
+      if (!divisaoOk) {
+        $('pendentes').innerHTML += (fora.length ? '<br>' : '') +
+          `<b>A divisão do dinheiro soma ${porcento(somaPremios(estado.premios))}.</b> Ajuste na aba Participantes para dar 100%.`;
+      }
+      $('fechar').disabled = lista.length < 2 || !divisaoOk;
       mostrarEtapa('etapa-fechar');
       return;
     }
     if (s.fase === 'fechada') {
       $('fechados').innerHTML = s.lista.map((n) => `<li>${esc(n)}</li>`).join('');
       $('codigo-lista').textContent = agrupar(s.codigoLista.slice(0, 16));
+      const divisao = dividirDinheiro(s.premios || PREMIOS_ANTIGOS, s.valor, s.lista.length);
+      $('divisao').innerHTML = divisao.map((p) =>
+        `<li>${MEDALHAS[p.lugar - 1]} ${p.lugar}º lugar (${p.posicao}): <b>${reais(p.reais)}</b> · ${porcento(p.pct)}</li>`).join('');
+      $('divisao-titulo').hidden = !divisao.length;
       desenharPedacos();
       mostrarEtapa('etapa-semente');
       return;
@@ -207,6 +278,7 @@
         lista,
         codigoLista: await Sorteio.codigoDaLista(lista),
         valor: estado.valor,
+        premios: estado.premios.slice(),
         pedacos: [],
       };
       salvar();
@@ -277,10 +349,14 @@
   function desenharRevelados() {
     const s = estado.sorteio;
     const n = s.ordem.length;
-    $('resultado').innerHTML = s.ordem.slice(0, s.revelados).map((nome, i) =>
-      `<li>${esc(nome)}${i === n - 1 ? ' <b>(último!)</b>' : ''}</li>`).join('');
+    const premiados = ganhadoresDoSorteio();
+    $('resultado').innerHTML = s.ordem.slice(0, s.revelados).map((nome, i) => {
+      const p = premiados.find((g) => g.lugar === n - i);
+      return `<li>${esc(nome)}${i === n - 1 ? ' <b>(último!)</b>' : ''}${p ? ` <span class="premio">${MEDALHAS[p.lugar - 1]} ${reais(p.reais)}</span>` : ''}</li>`;
+    }).join('');
     $('proximo').style.display = s.revelados < n ? '' : 'none';
-    $('proximo').textContent = s.revelados === n - 2 ? 'Sortear o penúltimo' : 'Sortear próximo';
+    $('proximo').textContent = s.revelados === n - 2 ? 'Sortear o penúltimo'
+      : s.revelados === n - 3 ? 'Sortear o antepenúltimo' : 'Sortear próximo';
     if (!girando) {
       if (s.revelados === 0) {
         roda = { nomes: ['?'], pos: 0 };
@@ -290,9 +366,9 @@
       }
     }
     if (s.revelados === n) {
-      const total = n * (s.valor || 0);
-      $('final').innerHTML = `🏆 <b>${esc(s.ordem[n - 1])}</b> foi o último sorteado e fica com o chocolate que sobrou` +
-        (total ? ` e com todo o dinheiro: <b>${reais(total)}</b>!` : '!');
+      $('final').innerHTML = `<p>🎅 <b>${esc(s.ordem[n - 1])}</b> foi o último sorteado e fica com o chocolate que sobrou!</p>` +
+        (premiados.length ? '<ul class="podio">' + premiados.map((p) =>
+          `<li><span>${MEDALHAS[p.lugar - 1]} ${p.lugar}º lugar</span> <span class="quem">${esc(p.nome)}</span> <b>${reais(p.reais)}</b></li>`).join('') + '</ul>' : '');
     } else {
       $('final').innerHTML = '';
     }
@@ -313,7 +389,8 @@
     fanfarra(false);
     confete(false);
     s.revelados++;
-    $('legenda').textContent = s.revelados + 'º a escolher o chocolate';
+    const premio = ganhadoresDoSorteio().find((p) => p.lugar === n - s.revelados + 1);
+    $('legenda').textContent = s.revelados + 'º a escolher o chocolate' + (premio ? ` e ganha ${reais(premio.reais)}!` : '');
 
     // Quando sobra só um, ele é o último, então revela junto.
     if (s.revelados === n - 1) {
@@ -475,8 +552,19 @@
 
   function fanfarra(grande) {
     if (!somLigado()) return;
-    const notas = grande ? [523, 659, 784, 1047, 784, 1047] : [659, 784, 1047];
-    notas.forEach((f, i) => nota(f, i * 0.11, grande && i === notas.length - 1 ? 0.7 : 0.22, 0.2));
+    if (!grande) {
+      [659, 784, 1047].forEach((f, i) => nota(f, i * 0.11, 0.22, 0.2));
+      return;
+    }
+    // Refrão de "Jingle Bells" (domínio público): [frequência, tempos].
+    const mi = 659, sol = 784, do_ = 523, re = 587;
+    const refrao = [[mi, 1], [mi, 1], [mi, 2], [mi, 1], [mi, 1], [mi, 2], [mi, 1], [sol, 1], [do_, 1.5], [re, 0.5], [mi, 4]];
+    let t = 0;
+    for (const [f, tempos] of refrao) {
+      nota(f, t, tempos * 0.19 + 0.1, 0.2);
+      nota(f * 2, t, 0.12, 0.06, 'sine'); // brilho de sininho
+      t += tempos * 0.19;
+    }
   }
 
   function desenharBotaoSom() {
@@ -490,7 +578,7 @@
   });
 
   // ---------- confete ----------
-  const CORES_CONFETE = ['#8a4b2a', '#e8b04b', '#c0392b', '#2f7d4a', '#3b6fb6', '#f2a7c3'];
+  const CORES_CONFETE = ['#c62839', '#e8b84b', '#1f7a4d', '#ffffff', '#8fd3b0', '#f4d58d'];
   let particulas = [];
   let confeteRodando = false;
 
@@ -578,6 +666,7 @@
       s: s.semente,
       o: s.ordem.map((n) => s.lista.indexOf(n)),
       r: s.valor || 0,
+      p: s.premios || PREMIOS_ANTIGOS,
       c: s.versao || null,
     };
     // Aberto direto do arquivo (file://) não existe endereço para mandar: usa o site oficial.
@@ -599,6 +688,8 @@
         semente: d.s,
         esperado: Array.isArray(d.o) ? d.o.map((i) => lista[i]) : [],
         valor: Number(d.r) || 0,
+        // Links antigos não têm a divisão. Divisão inválida não é mostrada.
+        premios: d.p === undefined ? PREMIOS_ANTIGOS : premiosValidos(d.p) ? d.p : null,
         commit: typeof d.c === 'string' ? d.c : null,
       };
     } catch (e) {
@@ -610,12 +701,14 @@
   function mensagemCompartilhar() {
     const s = estado.sorteio;
     return `${TITULO}: ${s.ordem[s.ordem.length - 1]} foi o último sorteado!\n` +
+      ganhadoresDoSorteio().map((p) => `${p.lugar}º lugar: ${p.nome} (${reais(p.reais)})\n`).join('') +
       `Confira você mesmo que o sorteio foi honesto: ${linkConferir()}`;
   }
 
   function textoComprovante() {
     const s = estado.sorteio;
     const n = s.ordem.length;
+    const premiados = ganhadoresDoSorteio();
     const data = new Date(s.data).toLocaleString('pt-BR');
     const linhas = [
       TITULO,
@@ -632,7 +725,9 @@
       'Ordem sorteada:',
       ...s.ordem.map((nome, i) => (i + 1) + 'º ' + nome),
       '',
-      'Último sorteado (fica com o chocolate que sobrou' + (s.valor ? ' e ' + reais(n * s.valor) : '') + '): ' + s.ordem[n - 1],
+      'Último sorteado (fica com o chocolate que sobrou): ' + s.ordem[n - 1],
+      ...(premiados.length ? ['', 'Divisão do dinheiro (' + reais(n * s.valor) + '):',
+        ...premiados.map((p) => `${p.lugar}º lugar (${p.posicao}, ${porcento(p.pct)}): ${p.nome} - ${reais(p.reais)}`)] : []),
       '',
       'Link para conferir: ' + linkConferir(),
     ];
@@ -743,13 +838,15 @@
       if (falhou) veredito = '<p class="veredito"><b>❌ Não confere.</b> Refazendo a conta, a ordem dá diferente da informada. Desconfie!</p>';
       else if (confere) veredito = '<p class="veredito"><b>✅ Confere!</b> Este site refez a conta agora, com a mesma lista e a mesma semente, e deu exatamente a mesma ordem.</p>';
       const ultimo = r.ordem[r.ordem.length - 1];
-      const premio = info && info.valor ? ` e ${reais(info.valor * r.ordem.length)}` : '';
+      const premiados = info && info.valor && info.premios ? ganhadores(r.ordem, info.premios, info.valor) : [];
       saida.className = falhou ? 'erro' : 'ok';
       saida.innerHTML = cabecalho + veredito +
         `<p>Semente falada na hora: <b>${esc(r.semente)}</b><br>` +
         `Código da lista: <code>${agrupar(r.codigoLista.slice(0, 16))}</code> <small>(compare com a foto tirada no dia)</small></p>` +
         '<p>Ordem calculada:</p><ol>' + r.ordem.map((n) => `<li>${esc(n)}</li>`).join('') + '</ol>' +
-        `<p>🏆 Último: <b>${esc(ultimo)}</b> (chocolate que sobrou${premio})</p>` +
+        `<p>🏆 Último: <b>${esc(ultimo)}</b> (chocolate que sobrou)</p>` +
+        (premiados.length ? '<p>Divisão do dinheiro <small>(informada no link; compare com a foto tirada no dia)</small>:</p><ul class="divisao">' +
+          premiados.map((p) => `<li>${MEDALHAS[p.lugar - 1]} ${p.lugar}º lugar: <b>${esc(p.nome)}</b>, ${reais(p.reais)} (${porcento(p.pct)})</li>`).join('') + '</ul>' : '') +
         `<p><small>🔎 Só vale se o endereço lá em cima for <b>pontesj.github.io/Sorteador-Pontes</b> ` +
         `(você está em <b>${esc(location.host + location.pathname)}</b>) e o rodapé disser ✅ Versão oficial.</small></p>` +
         (info && info.commit ? `<p><small>Sorteio feito na versão <a href="${REPO}/tree/${esc(info.commit)}" target="_blank" rel="noopener"><code>${esc(info.commit.slice(0, 7))}</code></a> do site.</small></p>` : '');
@@ -790,7 +887,13 @@
 
   // ---------- início ----------
   function iniciar() {
+    // Dados salvos antes de existir a divisão (ou cópia estragada) ganham o padrão.
+    if (!Array.isArray(estado.premios) || estado.premios.length !== PREMIOS_PADRAO.length ||
+        !estado.premios.every((p) => typeof p === 'number' && p >= 0 && p <= 100)) {
+      estado.premios = PREMIOS_PADRAO.slice();
+    }
     $('valor').value = estado.valor;
+    document.querySelectorAll('[data-premio]').forEach((el) => { el.value = estado.premios[Number(el.dataset.premio)]; });
     desenharBotaoSom();
     desenharParticipantes();
     desenharSorteio();

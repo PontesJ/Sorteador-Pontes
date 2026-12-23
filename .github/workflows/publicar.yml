@@ -30,7 +30,7 @@ jobs:
       - name: Montar o site (só copia os arquivos, nada é alterado)
         run: |
           mkdir site
-          cp index.html estilo.css app.js sorteio.js verificar.py site/
+          cp index.html estilo.css fonte-natal.woff2 app.js sorteio.js verificar.py site/
           cat > site/versao.json <<EOF
           {
             "commit": "${{ github.sha }}",
