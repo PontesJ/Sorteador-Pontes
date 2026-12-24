@@ -106,14 +106,43 @@
 
 
   // ---------- participantes ----------
+  // Avisa e devolve true se outra pessoa (que não seja "exceto") já tem esse nome.
+  function nomeRepetido(nome, exceto) {
+    const igual = (p) => p !== exceto && p.nome.toLocaleLowerCase('pt-BR') === nome.toLocaleLowerCase('pt-BR');
+    if (!estado.participantes.some(igual)) return false;
+    avisar('Nome repetido', `Já existe alguém chamado <b>${esc(nome)}</b>. Use um sobrenome ou apelido para diferenciar.`);
+    return true;
+  }
+
+  // Edição do nome na própria linha: quem está sendo editado e o texto digitado até agora.
+  let edicao = null; // { pessoa, texto }
+
+  function editarNome(pessoa) {
+    edicao = { pessoa, texto: pessoa.nome };
+    desenharParticipantes();
+    $('editar-nome').focus();
+    $('editar-nome').select();
+  }
+  function cancelarEdicao() {
+    edicao = null;
+    desenharParticipantes();
+  }
+  $('lista').addEventListener('input', (e) => { if (e.target.id === 'editar-nome') edicao.texto = e.target.value; });
+  $('lista').addEventListener('keydown', (e) => { if (e.target.id === 'editar-nome' && e.key === 'Escape') cancelarEdicao(); });
+  $('lista').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nome = Sorteio.normalizarNome(edicao.texto);
+    if (!nome || nomeRepetido(nome, edicao.pessoa)) return;
+    edicao.pessoa.nome = nome;
+    salvar();
+    cancelarEdicao();
+  });
+
   $('form-novo').addEventListener('submit', (e) => {
     e.preventDefault();
     const nome = Sorteio.normalizarNome($('novo-nome').value);
     if (!nome) return;
-    if (estado.participantes.some((p) => p.nome.toLocaleLowerCase('pt-BR') === nome.toLocaleLowerCase('pt-BR'))) {
-      avisar('Nome repetido', `Já existe alguém chamado <b>${esc(nome)}</b>. Use um sobrenome ou apelido para diferenciar.`);
-      return;
-    }
+    if (nomeRepetido(nome)) return;
     estado.participantes.push({ nome, dinheiro: false, chocolate: false });
     $('novo-nome').value = '';
     salvar();
@@ -159,6 +188,9 @@
     }
   });
   $('lista').addEventListener('click', async (e) => {
+    if (e.target.closest('.cancelar-edicao')) { cancelarEdicao(); return; }
+    const editar = e.target.closest('.editar');
+    if (editar) { editarNome(estado.participantes[Number(editar.dataset.i)]); return; }
     const botao = e.target.closest('.remover');
     if (!botao) return;
     const i = Number(botao.dataset.i);
@@ -176,9 +208,16 @@
     // Ordem alfabética na tela (só visual; o sorteio usa a própria ordem dele).
     estado.participantes.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }));
     const ps = estado.participantes;
-    $('lista').innerHTML = ps.map((p, i) => `
+    $('lista').innerHTML = ps.map((p, i) => edicao && edicao.pessoa === p ? `
+      <tr><td colspan="4">
+        <form class="form-editar">
+          <input id="editar-nome" type="text" value="${esc(edicao.texto)}" aria-label="Novo nome de ${esc(p.nome)}" autocomplete="off" maxlength="60">
+          <button type="submit" class="botao">Salvar</button>
+          <button type="button" class="botao secundario cancelar-edicao">Cancelar</button>
+        </form>
+      </td></tr>` : `
       <tr class="${completo(p) ? 'completo' : ''}">
-        <td>${esc(p.nome)}</td>
+        <td><button type="button" class="editar" data-i="${i}" title="Editar nome">${esc(p.nome)} <span aria-hidden="true">✏️</span></button></td>
         <td><input type="checkbox" data-i="${i}" data-campo="dinheiro" ${p.dinheiro ? 'checked' : ''} aria-label="${esc(p.nome)} entregou o dinheiro"></td>
         <td><input type="checkbox" data-i="${i}" data-campo="chocolate" ${p.chocolate ? 'checked' : ''} aria-label="${esc(p.nome)} entregou o chocolate"></td>
         <td><button class="remover" data-i="${i}" title="Remover">✕</button></td>
@@ -193,7 +232,7 @@
       <span>🍫 ${chocolate}/${ps.length} chocolates</span>
       <span>✅ ${ps.filter(completo).length} completos</span>` : '';
     if (estado.sorteio) {
-      $('resumo').innerHTML += '<span>🔒 Lista fechada: valor e divisão do dinheiro só mudam no próximo sorteio</span>';
+      $('resumo').innerHTML += '<span>🔒 Lista fechada: nomes, valor e divisão do dinheiro só mudam no próximo sorteio</span>';
     }
     desenharPremios();
   }

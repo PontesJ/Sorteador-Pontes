@@ -23,7 +23,7 @@ ninguém (nem quem organiza) consegue manipular o resultado.
 
 ## Como usar
 
-1. **Na véspera**, na aba *Participantes*: cadastre todo mundo e confira a divisão do dinheiro.
+1. **Na véspera**, na aba *Participantes*: cadastre todo mundo (toque num nome para corrigir) e confira a divisão do dinheiro.
 2. **No dia**, marque separadamente quem já entregou o 💵 dinheiro e quem entregou o 🍫 chocolate.
 3. Aba *Sorteio*:
    1. Confira quem entra e clique em **Fechar lista**. Aparecem o *código da lista* e a divisão do dinheiro. Peça para alguém tirar foto.
