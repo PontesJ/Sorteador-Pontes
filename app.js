@@ -262,6 +262,7 @@
     desenharRevelados();
     if (s.fase === 'fim') {
       $('comprovante').textContent = textoComprovante();
+      desenharQr();
       $('whatsapp').href = 'https://wa.me/?text=' + encodeURIComponent(mensagemCompartilhar());
       mostrarEtapa('etapa-revelar', 'etapa-comprovante');
     } else {
@@ -382,7 +383,7 @@
     girando = true;
     $('proximo').disabled = true;
     $('legenda').textContent = 'Girando…';
-    contextoAudio(); // o navegador só libera som depois de um clique
+    await prepararAudio(); // o navegador só libera som depois de um clique
 
     const escolhido = s.ordem[s.revelados];
     await girarRoleta(s.ordem.slice(s.revelados), escolhido);
@@ -525,8 +526,16 @@
     const Contexto = window.AudioContext || window.webkitAudioContext;
     if (!Contexto) return null;
     if (!audio) audio = new Contexto();
-    if (audio.state === 'suspended') audio.resume();
+    if (audio.state !== 'running') audio.resume().catch(() => {});
     return audio;
+  }
+
+  // Espera o áudio ligar de verdade. Enquanto ele está ligando o relógio dele fica
+  // parado, e tudo o que for agendado toca junto, de uma vez só.
+  async function prepararAudio() {
+    if (!somLigado()) return;
+    const ctx = contextoAudio();
+    if (ctx && ctx.state !== 'running') await Promise.race([ctx.resume().catch(() => {}), esperar(500)]);
   }
 
   function nota(freq, inicio, duracao, volume, tipo) {
@@ -537,17 +546,24 @@
     const ganho = ctx.createGain();
     osc.type = tipo || 'triangle';
     osc.frequency.setValueAtTime(freq, t);
-    ganho.gain.setValueAtTime(volume, t);
+    ganho.gain.setValueAtTime(0.0001, t);
+    ganho.gain.exponentialRampToValueAtTime(volume, t + 0.004); // entrada suave, sem estalo
     ganho.gain.exponentialRampToValueAtTime(0.0001, t + duracao);
     osc.connect(ganho).connect(ctx.destination);
     osc.start(t);
     osc.stop(t + duracao + 0.02);
   }
 
+  // Um clique curto por nome. No começo passam dezenas de nomes por segundo, então
+  // há um intervalo mínimo: um clique sempre termina antes de o próximo começar.
+  const INTERVALO_TIQUE = 0.085;
+  let ultimoTique = -1;
   function tique() {
     if (!somLigado()) return;
-    nota(1600, 0, 0.035, 0.18, 'square');
-    nota(900, 0, 0.05, 0.12, 'triangle');
+    const ctx = contextoAudio();
+    if (!ctx || ctx.state !== 'running' || ctx.currentTime - ultimoTique < INTERVALO_TIQUE) return;
+    ultimoTique = ctx.currentTime;
+    nota(1100, 0, 0.045, 0.25, 'triangle');
   }
 
   function fanfarra(grande) {
@@ -570,11 +586,12 @@
   function desenharBotaoSom() {
     $('som').textContent = somLigado() ? '🔊 Som ligado' : '🔇 Som desligado';
   }
-  $('som').addEventListener('click', () => {
+  $('som').addEventListener('click', async () => {
     estado.som = !somLigado();
     salvar();
     desenharBotaoSom();
-    if (somLigado()) tique();
+    await prepararAudio();
+    tique();
   });
 
   // ---------- confete ----------
@@ -673,6 +690,36 @@
     const base = /^https?:$/.test(location.protocol) ? location.href.split('#')[0] : SITE_OFICIAL;
     return base + '#v=' + base64url(JSON.stringify(dados));
   }
+
+  // QR code com o mesmo link, desenhado aqui mesmo (qrcode.js), sem chamar nenhum serviço.
+  function svgQr(texto) {
+    const qr = qrcode(0, 'L'); // 0 = menor tamanho que couber
+    qr.addData(texto, 'Byte');
+    qr.make();
+    const n = qr.getModuleCount();
+    const margem = 4; // borda branca exigida pelos leitores
+    let d = '';
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n; x++) if (qr.isDark(y, x)) d += `M${x + margem} ${y + margem}h1v1h-1z`;
+    }
+    const lado = n + 2 * margem;
+    return `<svg viewBox="0 0 ${lado} ${lado}" shape-rendering="crispEdges" role="img" aria-label="QR code do link para conferir">` +
+      `<path fill="#fff" d="M0 0h${lado}v${lado}H0z"/><path fill="#000" d="${d}"/></svg>`;
+  }
+
+  function desenharQr() {
+    let svg = '';
+    try { svg = svgQr(linkConferir()); } catch (e) { /* lista grande demais para um QR code */ }
+    $('qr').innerHTML = svg;
+    // Lista maior = QR code com mais quadradinhos: cresce junto para a câmera conseguir ler.
+    if (svg) $('qr').style.maxWidth = Math.max(320, $('qr').firstChild.viewBox.baseVal.width * 5 + 8) + 'px';
+    $('qr-bloco').hidden = !svg;
+  }
+  $('qr').addEventListener('click', () => {
+    $('qr-grande').innerHTML = $('qr').innerHTML;
+    $('dialogo-qr').showModal();
+  });
+  $('dialogo-qr').addEventListener('click', () => $('dialogo-qr').close());
 
   function lerLink(texto) {
     const m = /#v=([A-Za-z0-9_-]+)/.exec(texto);

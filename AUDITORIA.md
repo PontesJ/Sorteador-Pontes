@@ -50,7 +50,7 @@ vai jogar.
 
 ### Depois
 
-1. Abra o **link** que o organizador mandou no grupo. O site refaz a conta na hora e mostra **✅ Confere!** ou **❌ Não confere**.
+1. Aponte a câmera para o **QR code** ou abra o **link** que o organizador mandou no grupo (são o mesmo endereço). O site refaz a conta na hora e mostra **✅ Confere!** ou **❌ Não confere**.
 2. **Importante:** confira se o endereço do link começa com `https://pontesj.github.io/Sorteador-Pontes/` e se o
    rodapé diz ✅ Versão oficial. Um site falso poderia mostrar ✅ para qualquer coisa; o site oficial não.
 3. Confira se a semente e o código da lista (e a divisão do dinheiro) são os mesmos que você viu e fotografou no dia.
@@ -81,5 +81,6 @@ Copie, cole no ChatGPT/Claude/Gemini junto com o conteúdo dos arquivos `sorteio
 - Código da lista: `SHA-256("amigo-chocolate-v1|lista|" + nomes unidos por "\n")`.
 - Link de conferência: `#v=` + JSON em base64url (título, data, lista, semente, ordem como índices, valor, divisão do dinheiro em %, commit).
   O que vem depois do `#` nunca é enviado ao servidor.
+- O QR code é o mesmo link, desenhado no próprio navegador por `qrcode.js` (biblioteca pública qrcode-generator 2.0.4, sem alterações).
 - Site estático, sem servidor, sem cookies, sem envio de dados. Publicado pelo GitHub Actions (`.github/workflows/publicar.yml`),
   que imprime no registro o SHA-256 de cada arquivo publicado.
