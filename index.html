@@ -120,7 +120,12 @@
       <!-- Comprovante -->
       <div id="etapa-comprovante" class="etapa">
         <h2>Mandar para a família conferir</h2>
-        <p>Mande este link no grupo. Quem abrir vê o sorteio refeito na hora pelo site oficial, com ✅ ou ❌.</p>
+        <div id="qr-bloco" class="qr-bloco">
+          <p><b>Aponte a câmera do celular</b> para o QR code. O sorteio é refeito na hora, com ✅ ou ❌.</p>
+          <button id="qr" class="qr" type="button" title="Ampliar"></button>
+          <p class="dica">Toque no QR code para ampliar.</p>
+        </div>
+        <p>Ou mande o link no grupo, para quem não está aqui:</p>
         <div class="acoes">
           <button id="compartilhar" class="botao">Compartilhar link</button>
           <a id="whatsapp" class="botao whatsapp" target="_blank" rel="noopener">Enviar no WhatsApp</a>
@@ -160,6 +165,11 @@
     <div id="dialogo-acoes" class="acoes"></div>
   </dialog>
 
+  <dialog id="dialogo-qr" class="dialogo dialogo-qr" aria-label="QR code ampliado">
+    <div id="qr-grande"></div>
+    <button class="botao" type="button">Fechar</button>
+  </dialog>
+
   <footer class="rodape" id="rodape">
     <svg class="paisagem" viewBox="0 0 760 130" aria-hidden="true"><path d="M57 112h6v10h-6z" fill="#5a3a22"/><path fill="#1d6b49" d="M60 42L70 74H50ZM60 62L74 93H46ZM60 80L79 112H41Z"/><path d="M107 112h6v10h-6z" fill="#5a3a22"/><path fill="#25805a" d="M110 17L123 60H97ZM110 44L130 86H90ZM110 69L136 112H84Z"/><path d="M162 112h6v10h-6z" fill="#5a3a22"/><path fill="#1d6b49" d="M165 52L173 79H157ZM165 69L177 96H153ZM165 85L182 112H148Z"/><path d="M557 112h6v10h-6z" fill="#5a3a22"/><path fill="#1d6b49" d="M560 48L569 77H551ZM560 66L573 95H547ZM560 83L578 112H542Z"/><path d="M612 112h6v10h-6z" fill="#5a3a22"/><path fill="#25805a" d="M615 14L628 58H602ZM615 41L635 86H595ZM615 68L642 112H588Z"/><path d="M669 112h6v10h-6z" fill="#5a3a22"/><path fill="#1d6b49" d="M672 38L682 71H662ZM672 59L687 92H657ZM672 79L692 112H652Z"/><path d="M712 112h6v10h-6z" fill="#5a3a22"/><path fill="#25805a" d="M715 62L722 84H708ZM715 76L725 98H705ZM715 90L729 112H701Z"/></svg>
     <div class="chao">
@@ -170,6 +180,7 @@
   </footer>
 
   <script src="sorteio.js"></script>
+  <script src="qrcode.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
