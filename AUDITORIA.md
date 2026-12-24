@@ -27,6 +27,7 @@ vai jogar.
 | …usar um site modificado em vez do código público? | O rodapé do site mostra **"✅ Versão oficial"** com o código do commit. Veja abaixo como conferir. |
 | …mexer no código na véspera? | Todo o histórico de mudanças fica público no GitHub, com data e hora. Basta ver se mudou algo depois do aviso. |
 | …mudar a divisão do dinheiro depois? | Ela é travada ao fechar a lista e aparece na tela junto do código da lista. Tire foto dos dois. A divisão não entra na conta do sorteio, então não muda a ordem. |
+| …cancelar o sorteio e refazer até sair quem ele quer? | O site tem um botão de cancelar (serve para testes), então isso depende de vocês: vale o **primeiro** sorteio feito na frente de todos. Cancelar volta para a tela de fechar a lista e exige uma semente nova, e todo mundo na sala percebe. |
 | …a roleta girando parar onde ele quer? | A roleta é só enfeite: cada nome aparece uma única vez nela, e o som e o confete também são só efeito. O resultado já foi decidido pela semente e está no comprovante. |
 | …mandar um link "arrumado"? | Quem abre no site oficial vê a conta refeita do zero; se ele mudar a ordem, a lista ou a semente, aparece ❌ ou a semente/lista fica diferente da que todos viram. O valor e a divisão do dinheiro são só informados no link: o ✅ **não** cobre essa parte, então compare com a foto do dia. |
 

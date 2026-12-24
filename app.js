@@ -87,9 +87,9 @@
     });
   }
 
-  const confirmar = (titulo, mensagem, ok = 'Confirmar', classe = '') => dialogo({
+  const confirmar = (titulo, mensagem, ok = 'Confirmar', classe = '', voltar = 'Cancelar') => dialogo({
     titulo, mensagem,
-    botoes: [{ texto: 'Cancelar', valor: false, classe: 'secundario' }, { texto: ok, valor: true, classe }],
+    botoes: [{ texto: voltar, valor: false, classe: 'secundario' }, { texto: ok, valor: true, classe }],
   });
   const avisar = (titulo, mensagem) => dialogo({ titulo, mensagem, botoes: [{ texto: 'OK', valor: true }] });
 
@@ -395,6 +395,7 @@
       return `<li>${esc(nome)}${i === n - 1 ? ' <b>(último!)</b>' : ''}${p ? ` <span class="premio">${MEDALHAS[p.lugar - 1]} ${reais(p.reais)}</span>` : ''}</li>`;
     }).join('');
     $('proximo').style.display = s.revelados < n ? '' : 'none';
+    $('cancelar').hidden = s.fase === 'fim'; // no fim existe o "Novo sorteio"
     $('proximo').textContent = s.revelados === n - 2 ? 'Sortear o penúltimo'
       : s.revelados === n - 3 ? 'Sortear o antepenúltimo' : 'Sortear próximo';
     if (!girando) {
@@ -422,10 +423,13 @@
     girando = true;
     $('proximo').disabled = true;
     $('legenda').textContent = 'Girando…';
+    const cancelado = () => estado.sorteio !== s; // cancelaram no meio do giro
     await prepararAudio(); // o navegador só libera som depois de um clique
 
     const escolhido = s.ordem[s.revelados];
+    if (cancelado()) return;
     await girarRoleta(s.ordem.slice(s.revelados), escolhido);
+    if (cancelado()) return;
     fanfarra(false);
     confete(false);
     s.revelados++;
@@ -437,6 +441,7 @@
       salvar();
       desenharRevelados();
       await esperar(1800);
+      if (cancelado()) return;
       s.revelados = n;
       s.fase = 'fim';
       mostrarParado([s.ordem[n - 1]], s.ordem[n - 1]);
@@ -492,10 +497,11 @@
     desenharRoda(true);
   }
 
-  function animar(duracao, passo) {
+  function animar(duracao, passo, parar) {
     return new Promise((resolve) => {
       const inicio = performance.now();
       function quadro(agora) {
+        if (parar()) { resolve(); return; }
         const t = Math.min(1, (agora - inicio) / duracao);
         passo(t);
         if (t < 1) requestAnimationFrame(quadro); else resolve();
@@ -526,7 +532,9 @@
   }
 
   async function girarRoleta(restantes, final) {
-    const nomes = estado.sorteio.lista.filter((n) => restantes.includes(n));
+    const s = estado.sorteio;
+    const cancelado = () => estado.sorteio !== s;
+    const nomes = s.lista.filter((n) => restantes.includes(n));
     const m = nomes.length;
     const inicio = Math.floor(Math.random() * m);
     const voltas = m === 1 ? 0 : Math.max(3, Math.ceil(30 / m));
@@ -549,7 +557,8 @@
         desenharRoda(false);
         const atual = Math.round(roda.pos);
         if (atual !== ultimo) { ultimo = atual; tique(); }
-      });
+      }, cancelado);
+      if (cancelado()) return;
       de = para;
     }
     roda.pos = destino;
@@ -855,13 +864,26 @@
     const ok = await confirmar('Novo sorteio',
       'Apagar este sorteio e começar outro? <b>Mande o link ou salve o comprovante antes!</b><br>Os participantes continuam na lista.',
       'Apagar sorteio', 'perigo');
-    if (!ok) return;
+    if (ok) apagarSorteio();
+  });
+  $('cancelar').addEventListener('click', async () => {
+    const ok = await confirmar('Cancelar sorteio',
+      'Parar e apagar este sorteio? O resultado dele se perde.<br>Os participantes e as marcações continuam na lista.',
+      'Cancelar sorteio', 'perigo', 'Voltar');
+    if (ok) apagarSorteio();
+  });
+
+  // Se a roleta estiver girando, ela percebe que o sorteio sumiu e para sozinha.
+  function apagarSorteio() {
     estado.sorteio = null;
+    girando = false;
+    $('proximo').disabled = false;
     $('faixa').innerHTML = '';
+    particulas = [];
     salvar();
     desenharSorteio();
     desenharParticipantes();
-  });
+  }
 
   function baixar(texto, nome, tipo) {
     const url = URL.createObjectURL(new Blob([texto], { type: tipo + ';charset=utf-8' }));
