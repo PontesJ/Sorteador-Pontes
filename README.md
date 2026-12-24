@@ -28,7 +28,7 @@ ninguém (nem quem organiza) consegue manipular o resultado.
 3. Aba *Sorteio*:
    1. Confira quem entra e clique em **Fechar lista**. Aparecem o *código da lista* e a divisão do dinheiro. Peça para alguém tirar foto.
    2. Vá perguntando para **várias pessoas**: cada uma fala uma palavra ou número, e você clica em *Adicionar*.
-      Os pedaços juntos formam a **semente**.
+      Os pedaços juntos formam a **semente**. A última palavra não pode ser de quem organiza.
    3. Clique em **Sortear!** e depois em **Sortear próximo** para ir revelando um por um.
    Para testar antes, use **Cancelar sorteio**: apaga o sorteio em andamento e mantém os participantes.
 4. No final, quem está na sala aponta a câmera para o **QR code** e confere na hora. Para os outros, clique em **Compartilhar link** ou **Enviar no WhatsApp** e mande no grupo da família. Quem abre o link
