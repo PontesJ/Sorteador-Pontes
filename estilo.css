@@ -160,6 +160,8 @@ label.check input { width: auto; margin: 0; }
 .nomes { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; }
 .nomes li { background: var(--cartao); border: 1px solid var(--borda); border-radius: 6px; padding: 4px 10px; }
 .aviso:not(:empty) { background: #fff4dc; border: 1px solid var(--dourado); border-radius: 8px; padding: 10px 12px; margin: 12px 0; }
+.combinado ol { margin: 6px 0 0; padding-left: 22px; }
+.combinado li { padding: 2px 0; }
 .codigo { font-family: ui-monospace, Consolas, monospace; font-size: 1.3rem; letter-spacing: 1px; background: var(--cartao); border: 1px dashed var(--principal); border-radius: 8px; padding: 10px; text-align: center; word-break: break-all; }
 .acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 
@@ -194,7 +196,10 @@ label.check input { width: auto; margin: 0; }
 /* Usa "scale" separado para não brigar com o translateY de cada nome. */
 @keyframes pulo { 0% { scale: .9; } 60% { scale: 1.1; } 100% { scale: 1; } }
 
-.botao.pequeno { font-size: .85rem; padding: 6px 12px; display: block; margin-left: auto; }
+.botao.pequeno { font-size: .85rem; padding: 6px 12px; }
+.botao[hidden] { display: none; }
+.topo-roleta { display: flex; gap: 8px; }
+.topo-roleta #som { margin-left: auto; }
 .confete { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 10; }
 
 .pedacos li { display: flex; gap: 6px; align-items: center; }

@@ -8,25 +8,29 @@ dá para conferir tudo sozinho.
 1. A ordem do sorteio sai de uma conta matemática pública que mistura **a lista de nomes** com uma **semente**
    (palavras e números que *a família fala na hora*).
 2. A mesma lista com a mesma semente **sempre** dá o mesmo resultado, em qualquer celular ou computador.
-3. Como a semente só é falada depois que a lista está fechada, **ninguém consegue saber o resultado antes**,
-   e qualquer um pode refazer a conta depois para ver se bate.
+3. Se a semente só é falada depois que a lista está fechada, e a **última palavra não é de quem organiza**, ninguém
+   consegue escolher o resultado. Depois, qualquer um pode refazer a conta para ver se bate.
+
+**O que o site não garante sozinho:** ele prova que a conta está certa, não que a lista e a semente foram combinadas de
+forma honesta. Essa parte quem garante é a família, seguindo o passo a passo do dia (mais abaixo).
 
 ## Analogia
 
 Pense num bolo: a lista de nomes é a massa e a semente é um ingrediente que cada parente joga na hora.
 A receita (o código) é pública e sempre igual. Se alguém duvidar, pega os mesmos ingredientes, segue a mesma
-receita e vê se sai o mesmo bolo. Ninguém consegue "escolher" o bolo, porque não sabe que ingredientes a família
-vai jogar.
+receita e vê se sai o mesmo bolo. Quem organiza não consegue "escolher" o bolo, desde que o último ingrediente seja jogado
+por outra pessoa.
 
-## Possíveis trapaças e por que não funcionam
+## Possíveis trapaças e o que protege vocês
 
-| "E se o organizador…" | Por que não dá |
+| "E se o organizador…" | O que protege |
 |---|---|
-| …mudar a lista depois de ouvir a semente? | O **código da lista** aparece na tela *antes* da semente. Tire uma foto. Se a lista mudar, o código muda. |
-| …escolher a semente para dar o resultado que quer? | A semente é falada por **várias pessoas** na hora. Basta uma pessoa dizer algo inesperado para estragar qualquer plano. |
+| …mudar a lista depois de ouvir a semente? | O **código da lista** aparece na tela *antes* da semente. Tire uma foto. Dá para reabrir a lista, mas se algum nome mudar, o código muda e não bate com a foto. |
+| …escolher a semente para dar o resultado que quer? | Quem já sabe a lista e as palavras ditas pode testar opções em outro aparelho e escolher a última a dedo. Por isso **a última palavra tem que ser de outra pessoa**, escolhida na hora, e o *Sortear!* vem logo em seguida, sem apagar nem trocar nada. |
 | …usar um site modificado em vez do código público? | O rodapé do site mostra **"✅ Versão oficial"** com o código do commit. Veja abaixo como conferir. |
 | …mexer no código na véspera? | Todo o histórico de mudanças fica público no GitHub, com data e hora. Basta ver se mudou algo depois do aviso. |
 | …mudar a divisão do dinheiro depois? | Ela é travada ao fechar a lista e aparece na tela junto do código da lista. Tire foto dos dois. A divisão não entra na conta do sorteio, então não muda a ordem. |
+| …cancelar o sorteio e refazer até sair quem ele quer? | O site tem um botão de cancelar (serve para testes), então isso depende de vocês: vale o **primeiro** sorteio feito na frente de todos. Cancelar volta para a tela de fechar a lista e exige uma semente nova, e todo mundo na sala percebe. |
 | …a roleta girando parar onde ele quer? | A roleta é só enfeite: cada nome aparece uma única vez nela, e o som e o confete também são só efeito. O resultado já foi decidido pela semente e está no comprovante. |
 | …mandar um link "arrumado"? | Quem abre no site oficial vê a conta refeita do zero; se ele mudar a ordem, a lista ou a semente, aparece ❌ ou a semente/lista fica diferente da que todos viram. O valor e a divisão do dinheiro são só informados no link: o ✅ **não** cobre essa parte, então compare com a foto do dia. |
 
@@ -45,8 +49,11 @@ vai jogar.
    - O endereço tem que ser `pontesj.github.io/Sorteador-Pontes`. Só o GitHub consegue publicar nesse endereço.
    - Clique em *ver registro da publicação*: é a página do GitHub mostrando que ele mesmo pegou aquele código e publicou.
    - O código curto tem que ser o mesmo da versão anunciada antes.
-2. Quando a lista for fechada, **tire foto do código da lista e da divisão do dinheiro**, que aparecem juntos.
-3. Confira que a semente digitada é exatamente o que as pessoas falaram.
+2. A lista é fechada na frente de todos. **Tire foto do código da lista e da divisão do dinheiro**, que aparecem juntos.
+3. Várias pessoas falam uma palavra ou número. **A última não pode ser quem organiza**: escolham na hora quem vai falar.
+4. Confira que a semente digitada é exatamente o que as pessoas falaram e **tire foto dela**.
+5. Logo depois da última palavra, *Sortear!*, sem apagar nem trocar nada.
+6. Vale o **primeiro** sorteio, sem cancelar.
 
 ### Depois
 
@@ -66,7 +73,7 @@ vai jogar.
 Copie, cole no ChatGPT/Claude/Gemini junto com o conteúdo dos arquivos `sorteio.js`, `app.js` e `verificar.py`:
 
 > Sou leigo em programação. Este é o código de um site de sorteio da minha família. Quero saber se existe algum
-> jeito de quem organiza manipular ou prever o resultado. Verifique especialmente: (1) se o resultado depende só
+> jeito de quem organiza manipular ou prever o resultado. Rode o código de verdade, não responda só pela leitura. Verifique especialmente: (1) se o resultado depende só
 > da lista de nomes e da semente digitada na hora; (2) se existe algum nome, data, horário ou valor escondido que
 > favoreça alguém; (3) se o embaralhamento é justo (todas as ordens com a mesma chance); (4) se o `verificar.py`
 > faz exatamente a mesma conta do `sorteio.js`; (5) se o `app.js` envia dados para algum lugar ou altera o

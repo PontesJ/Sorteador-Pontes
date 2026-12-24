@@ -91,7 +91,17 @@
 
         <h2>3. Semente</h2>
         <p>Vá perguntando para <b>pessoas diferentes</b>: cada uma fala uma palavra ou número qualquer.
-          Digite na frente de todos. É essa semente que decide a ordem, e ninguém sabe ela antes.</p>
+          Digite na frente de todos. É essa semente que decide a ordem.</p>
+        <div class="aviso combinado">
+          <b>Para ninguém desconfiar:</b>
+          <ol>
+            <li>Alguém tira foto do código da lista e da divisão do dinheiro.</li>
+            <li>A <b>última palavra</b> não é de quem organiza. Escolham na hora quem fala.</li>
+            <li>Alguém tira foto da semente.</li>
+            <li>Clique em <b>Sortear!</b> logo em seguida, sem apagar nem trocar nada.</li>
+            <li>Vale o primeiro sorteio, sem cancelar.</li>
+          </ol>
+        </div>
         <form id="form-semente" class="linha-novo">
           <input id="pedaco" type="text" placeholder="ex.: abacaxi, 1987, papai noel…" autocomplete="off" maxlength="60">
           <button type="submit" class="botao">Adicionar</button>
@@ -106,7 +116,10 @@
 
       <!-- Etapa 3: revelação -->
       <div id="etapa-revelar" class="etapa">
-        <button id="som" class="botao secundario pequeno" type="button"></button>
+        <div class="topo-roleta">
+          <button id="cancelar" class="botao perigo pequeno" type="button">Cancelar sorteio</button>
+          <button id="som" class="botao secundario pequeno" type="button"></button>
+        </div>
         <div class="roleta" id="roleta" aria-live="polite">
           <div class="faixa" id="faixa"></div>
           <div class="mira" aria-hidden="true"></div>
